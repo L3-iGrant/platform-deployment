@@ -39,8 +39,6 @@ This page lists every value of the chart, what it does and its default.
 | Value | Description | Default |
 | --- | --- | --- |
 | `installation.optionalFeatures` | The optional features of the installation (see [Components](components.md#optional-features)). An optional feature is off when it is not in the list. The values are `protocol1` and `dataVerifierApp`; they need the organisation wallet | `[]` |
-| `installation.limits.maxOrganisations` | The most organisations of the installation (`Limits.maxOrganisations` of the api and webhook files, 1 to 100). The create of one more organisation gets `409` `organisation_limit_reached`; the organisations that exist stay, and an installation with more organisations keeps them but cannot make a new one | `100` |
-| `installation.limits.maxOrganisationWalletUnits` | The most organisation wallet units of the wallet provider of the installation (`wallet_unit.organisation_wallet_units_max` of the service, config and worker files, 1 to 100). The create of one more organisation wallet (a new organisation) gets `409` `organisation_wallet_unit.limit_reached`; the units that exist stay | `100` |
 
 ## Outbound calls
 

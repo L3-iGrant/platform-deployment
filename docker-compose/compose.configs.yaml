@@ -138,8 +138,7 @@ configs:
       Server:
         drainSeconds: 1
         gracefulShutdownSeconds: 20
-      # The installation limits (MAX_ORGANISATIONS; README.md, "Settings"):
-      # the section appears only when the setting has a value.
+      # Limits: the section appears only when MAX_ORGANISATIONS has a value.
       ${MAX_ORGANISATIONS:+Limits:}
         ${MAX_ORGANISATIONS:+maxOrganisations: ${MAX_ORGANISATIONS}}
       Log:
@@ -236,8 +235,7 @@ configs:
       Server:
         drainSeconds: 1
         gracefulShutdownSeconds: 20
-      # The installation limits (MAX_ORGANISATIONS; README.md, "Settings"):
-      # the section appears only when the setting has a value.
+      # Limits: the section appears only when MAX_ORGANISATIONS has a value.
       ${MAX_ORGANISATIONS:+Limits:}
         ${MAX_ORGANISATIONS:+maxOrganisations: ${MAX_ORGANISATIONS}}
       Log:
@@ -367,9 +365,9 @@ configs:
           user: eudi-wallet
           password_file: /run/secrets/eudi-wallet/openbao-password
           transit_mount: transit
-      # MAX_ORGANISATION_WALLET_UNITS (README.md, "Settings"): the section
-      # wallet_unit appears only when the setting has a value. The wallet app
-      # records of the dashboard decide the device checks of the wallet apps.
+      # wallet_unit: the section appears only when MAX_ORGANISATION_WALLET_UNITS
+      # has a value. The wallet app records of the dashboard decide the device
+      # checks of the wallet apps.
       ${MAX_ORGANISATION_WALLET_UNITS:+wallet_unit:}
       ${MAX_ORGANISATION_WALLET_UNITS:+  organisation_wallet_units_max: ${MAX_ORGANISATION_WALLET_UNITS}}
       # Audit log retention (AUDIT_RETENTION_YEARS; README.md, "Audit
@@ -456,9 +454,9 @@ configs:
           user: eudi-wallet
           password_file: /run/secrets/eudi-wallet/openbao-password
           transit_mount: transit
-      # MAX_ORGANISATION_WALLET_UNITS (README.md, "Settings"): the section
-      # wallet_unit appears only when the setting has a value. The wallet app
-      # records of the dashboard decide the device checks of the wallet apps.
+      # wallet_unit: the section appears only when MAX_ORGANISATION_WALLET_UNITS
+      # has a value. The wallet app records of the dashboard decide the device
+      # checks of the wallet apps.
       ${MAX_ORGANISATION_WALLET_UNITS:+wallet_unit:}
       ${MAX_ORGANISATION_WALLET_UNITS:+  organisation_wallet_units_max: ${MAX_ORGANISATION_WALLET_UNITS}}
       # Audit log retention (AUDIT_RETENTION_YEARS; README.md, "Audit
@@ -526,9 +524,9 @@ configs:
           user: eudi-wallet
           password_file: /run/secrets/eudi-wallet/openbao-password
           transit_mount: transit
-      # MAX_ORGANISATION_WALLET_UNITS (README.md, "Settings"): the section
-      # wallet_unit appears only when the setting has a value. The wallet app
-      # records of the dashboard decide the device checks of the wallet apps.
+      # wallet_unit: the section appears only when MAX_ORGANISATION_WALLET_UNITS
+      # has a value. The wallet app records of the dashboard decide the device
+      # checks of the wallet apps.
       ${MAX_ORGANISATION_WALLET_UNITS:+wallet_unit:}
       ${MAX_ORGANISATION_WALLET_UNITS:+  organisation_wallet_units_max: ${MAX_ORGANISATION_WALLET_UNITS}}
       # Audit log (AUDIT_RETENTION_YEARS; README.md, "Audit log"): the

@@ -121,7 +121,9 @@ in progress. The operator Jobs do not read this section. */ -}}
     "gracefulShutdownSeconds" ($api.server.gracefulShutdownSeconds | int)) -}}
 {{- /* The installation limits (installation.limits). The gateway file
 never has them, because the gateway refuses the section. */ -}}
-{{- $_ := set $config "Limits" (dict "maxOrganisations" ($v.installation.limits.maxOrganisations | int)) -}}
+{{- with dig "limits" "maxOrganisations" nil $v.installation -}}
+{{- $_ := set $config "Limits" (dict "maxOrganisations" (. | int)) -}}
+{{- end -}}
 {{- if or $api.verifierApp.enabled $api.verifierApp.androidPackageName -}}
 {{- $_ := set $config "VerifierApp" (include "ow.verifierApp.config" $root | fromJson) -}}
 {{- end -}}

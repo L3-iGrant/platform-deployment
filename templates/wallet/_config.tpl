@@ -114,7 +114,9 @@ writes no app value and no device rule. */ -}}
 {{- /* Maximum number of organisation wallet units in the installation
 (installation.limits.maxOrganisationWalletUnits). The clock has no
 wallet_unit section. */ -}}
-{{- $_ := set $walletUnit "organisation_wallet_units_max" ($v.installation.limits.maxOrganisationWalletUnits | int) -}}
+{{- with dig "limits" "maxOrganisationWalletUnits" nil $v.installation -}}
+{{- $_ := set $walletUnit "organisation_wallet_units_max" (. | int) -}}
+{{- end -}}
 {{- /* Device roots from the ConfigMap (organisationWallet.walletUnit.
 trustAnchors) in the roles that mount them; otherwise the image's roots. */ -}}
 {{- if include "ow.wallet.trustAnchors" (list $root $role) -}}
