@@ -72,6 +72,16 @@ def nest(values, path, value):
     return True
 
 
+def nest_get(values, path):
+    """The value at path, or None."""
+    node = values
+    for part in path.split("."):
+        if not isinstance(node, dict) or part not in node:
+            return None
+        node = node[part]
+    return node
+
+
 def render(base, files):
     args = ["helm", "template", "ows", CHART, "-n", "ows"] + base
     for path in files:
@@ -183,6 +193,23 @@ def main(base):
             else:
                 actions += 1
         ok(f"renamed values: scripts/upgrade-values.py removes each of {actions} plain secrets and reports an action")
+        # 4b. An empty old value of a conversion "limit": the upgrade script
+        # removes it, reports "removed (it was empty)" and needs no action.
+        emptied = 0
+        for entry in [e for e in table if e.get("convert") == "limit"]:
+            empty = {}
+            nest(empty, entry["old"], "")
+            path = os.path.join(tmp, "empty.yaml")
+            with open(path, "w") as handle:
+                yaml.safe_dump(empty, handle)
+            run = subprocess.run([sys.executable, script, path], capture_output=True, text=True)
+            written = yaml.safe_load(run.stdout) or {}
+            if run.returncode != 0 or f"{entry['old']} removed (it was empty)\n" not in run.stderr or "object at" in run.stderr \
+                    or nest_get(written, entry["old"]) is not None or nest_get(written, entry["new"]) is not None:
+                fail(f"renamed values: scripts/upgrade-values.py with an empty {entry['old']}:\n{run.stderr}\n{run.stdout}")
+            else:
+                emptied += 1
+        ok(f"renamed values: scripts/upgrade-values.py removes each of {emptied} empty old values without an action")
         # 4. The upgrade script on the old values of the tests.
         old_file = os.path.join(HERE, "values", "old-values.yaml")
         if os.path.exists(old_file):

@@ -1028,7 +1028,7 @@ for service_name, service in project["services"].items():
         if label.startswith("io.igrant.config-sha256.") and label.split(".", 3)[3] not in sources:
             problems.append(f"{service_name}: the label {label} has no config")
 # Template variables: settings only.
-settings = set()
+settings = {"MAX_ORGANISATIONS", "MAX_ORGANISATION_WALLET_UNITS"}
 for path in (".env.example", "config/database/postgresql.env"):
     settings |= set(re.findall(r"^([A-Z][A-Z0-9_]*)=", open(path, encoding="utf-8").read(), re.M))
 unknown = sorted(set(variables) - settings)

@@ -172,10 +172,10 @@ def convert_public_jwks_config_map(data, entry, value, report, defaults):
 
 
 def convert_limit(data, entry, value, report, defaults):
-    """An installation limit: an empty text was the default of the service
-    (100), now the default of the chart; a number moves as it is."""
+    """An installation limit: an empty text was the default of the service;
+    a number moves as it is."""
     if value in ("", None):
-        report.change(f"{entry['old']} removed (it was empty: the default {get(defaults, entry['new'])})")
+        report.change(f"{entry['old']} removed (it was empty)")
         return
     try:
         number = int(value)

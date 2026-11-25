@@ -69,12 +69,6 @@ installation:
   # (api.verifierApp) do not change. The api and the gateway get the list, and
   # the wallet gets protocol1 (docs/components.md, "Optional features").
   optionalFeatures: []
-  # -- The limits of the installation.
-  limits:
-    # -- The most organisations, 1 to 100 (Limits.maxOrganisations of the api).
-    maxOrganisations: 100
-    # -- The most organisation wallet units of the wallet provider, 1 to 100.
-    maxOrganisationWalletUnits: 100
 
 # The calls of the api, the gateway and the wallet to the URLs of organisations and other vendors.
 outboundHttp:

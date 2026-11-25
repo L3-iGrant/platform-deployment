@@ -1002,7 +1002,7 @@ trust_anchors "roots from a ConfigMap" '{"configmap": "test-roots"}' \
   --set organisationWallet.walletUnit.trustAnchors.existingConfigMap=test-roots
 # Installation limits (installation.limits): Limits.maxOrganisations in the
 # api and webhook files and wallet_unit.organisation_wallet_units_max in the
-# service, config and worker files, as integers, with the default 100. No
+# service, config and worker files, as integers. No
 # other object has them: not the gateway file (the gateway refuses the
 # section), the clock, the hooks or the Jobs.
 installation_limits() {
@@ -1047,11 +1047,11 @@ PY
     bad "installation limits $name: $(printf '%s' "$problems" | tr '\n' ';' | head -c 300)"
   fi
 }
-installation_limits "the defaults" '{"organisations": 100, "units": 100}'
+installation_limits "the defaults" '{"organisations": null, "units": null}'
 installation_limits "the two limits" '{"organisations": 50, "units": 60}' \
   --set installation.limits.maxOrganisations=50 --set installation.limits.maxOrganisationWalletUnits=60
-installation_limits "only the organisation limit" '{"organisations": 40, "units": 100}' --set installation.limits.maxOrganisations=40
-installation_limits "only the organisation wallet unit limit" '{"organisations": 100, "units": 40}' \
+installation_limits "only the organisation limit" '{"organisations": 40, "units": null}' --set installation.limits.maxOrganisations=40
+installation_limits "only the organisation wallet unit limit" '{"organisations": null, "units": 40}' \
   --set installation.limits.maxOrganisationWalletUnits=40
 # A values file gives numbers as floats: the files must have the integer,
 # not 1e+06.
