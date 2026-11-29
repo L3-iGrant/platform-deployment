@@ -1,1 +1,9 @@
-{{- include "ow.exposure" (dict "root" . "key" "organisationWallet" "component" "wallet-service" "service" (include "ow.name" (list . "wallet-service")) "port" 80) }}
+{{- /* The wallet host: the wallet service. With api.verifierApp.enabled, also
+the paths of the Data Verifier app to the gateway (ow.verifierApp.routes). */}}
+{{- $extra := dict -}}
+{{- if .Values.api.verifierApp.enabled -}}
+{{- $extra = dict "service" (include "ow.name" (list . "gateway")) "port" 80
+  "gatewayAPI" (include "ow.verifierApp.routes" "gatewayAPI" | fromJsonArray)
+  "ingress" (include "ow.verifierApp.routes" "ingress" | fromJsonArray) -}}
+{{- end -}}
+{{- include "ow.exposure" (dict "root" . "key" "organisationWallet" "component" "wallet-service" "service" (include "ow.name" (list . "wallet-service")) "port" 80 "extraRoutes" $extra) }}

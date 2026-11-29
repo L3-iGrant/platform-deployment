@@ -175,8 +175,16 @@ api:
   twilio:
     accountSid: {existingSecret: "", key: twilio-account-sid}
     authToken: {existingSecret: "", key: twilio-auth-token}
-  # -- App links of the Data Verifier app on the api host. Empty androidPackageName: none.
+  # -- The Data Verifier app (docs/exposure.md, "The Data Verifier app"). enabled: the api serves
+  # the app link files and makes the login links on linkBaseUrl, and the wallet host also sends
+  # the nine paths of the app to the gateway; each empty identity value is the value of the
+  # iGrant.io Data Verifier app. Not enabled: with androidPackageName, the api serves the app link
+  # files with these values (the hosts that go to the gateway); without it, no app link files.
   verifierApp:
+    enabled: false
+    # -- The base URL of the login links (https://<host>, no path); the app then calls this host.
+    # Empty: the wallet host URL with enabled, else the api host URL.
+    linkBaseUrl: ""
     androidPackageName: ""
     androidSha256CertFingerprints: []
     appleAppIds: []
