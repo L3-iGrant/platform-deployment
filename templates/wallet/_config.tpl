@@ -290,13 +290,14 @@ render fails on the plain cases. */ -}}
 {{- with $outbound.allowedPrivate -}}{{- $_ := set $ssrf "allowed_private" . -}}{{- end -}}
 {{- if $outbound.off -}}{{- $_ := set $ssrf "enabled" false -}}{{- end -}}
 {{- with $ssrf -}}{{- $_ := set $config "ssrf_protection" . -}}{{- end -}}
-{{- /* The optional features of the installation: the same list as the api
-and the gateway (ow.installation.optionalFeatures). organisationWallet.advanced.extraConfig
+{{- /* The optional features of the installation that are a part of the
+wallet (ow.installation.walletOptionalFeatures: the list of the api and the
+gateway without dataVerifierApp). organisationWallet.advanced.extraConfig
 cannot set it. */ -}}
 {{- if hasKey ($w.advanced.extraConfig | default dict) "installation" -}}
-{{- fail "organisationWallet.advanced.extraConfig.installation: set installation.optionalFeatures instead (the api, the gateway and the wallet need the same list)" -}}
+{{- fail "organisationWallet.advanced.extraConfig.installation: set installation.optionalFeatures instead (the chart writes the optional features of the wallet from it)" -}}
 {{- end -}}
-{{- $_ := set $config "installation" (dict "optional_features" (include "ow.installation.optionalFeatures" $root | fromJsonArray)) -}}
+{{- $_ := set $config "installation" (dict "optional_features" (include "ow.installation.walletOptionalFeatures" $root | fromJsonArray)) -}}
 {{- $config = mustMergeOverwrite $config (deepCopy ($w.advanced.extraConfig | default dict)) -}}
 {{- include "ow.wallet.checkWritablePaths" (list $config $role) -}}
 {{- $config | toYaml -}}

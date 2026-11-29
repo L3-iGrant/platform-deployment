@@ -5,8 +5,8 @@ Usage: check_installation.py <render.yaml> [<optional feature> ...]
 
 The optional features are the expected installation.optionalFeatures (none:
 the default, an empty list). The api, webhook and gateway files have them as
-Installation.optionalFeatures, and each file of the wallet as
-installation.optional_features.
+Installation.optionalFeatures, and each file of the wallet the ones of the
+wallet (WALLET_OPTIONAL_FEATURES) as installation.optional_features.
 
 The checks: Installation.services is [wallet] in the api, webhook and
 gateway files (and in no other object); the gateway file has the upstreams
@@ -25,6 +25,9 @@ import sys
 import yaml
 
 RELEASE = "t"
+# The optional features that are a part of the wallet: the chart writes only
+# these into the files of the wallet (dataVerifierApp is only for the dashboard).
+WALLET_OPTIONAL_FEATURES = ("protocol1",)
 WALLET_ISSUER = "eudi-wallet"
 
 
@@ -70,7 +73,8 @@ def main() -> int:
         if key.endswith(".yaml"):
             data = yaml.safe_load(text) or {}
             got = (data.get("installation") or {}).get("optional_features")
-            check(got == optional, f"{RELEASE}-wallet {key}: installation.optional_features is {got!r}, not {optional!r}")
+            want_wallet = [feature for feature in optional if feature in WALLET_OPTIONAL_FEATURES]
+            check(got == want_wallet, f"{RELEASE}-wallet {key}: installation.optional_features is {got!r}, not {want_wallet!r}")
 
     # Gateway upstreams: the api core and the wallet config role.
     upstreams = files[(f"{RELEASE}-gateway", "config.yaml")]["Gateway"]["upstreams"]

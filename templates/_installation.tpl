@@ -29,13 +29,31 @@ names other services than the chart. Output: JSON.
 
 {{/*
 The optional features of the installation (installation.optionalFeatures),
-in the order of the list protocol1. Output: JSON list.
+in the order of the list protocol1, dataVerifierApp: the list of the api,
+webhook and gateway files. Output: JSON list.
 */}}
 {{- define "ow.installation.optionalFeatures" -}}
 {{- $named := (.Values.installation | default dict).optionalFeatures | default list -}}
 {{- $optional := list -}}
-{{- range $feature := list "protocol1" -}}
+{{- range $feature := list "protocol1" "dataVerifierApp" -}}
 {{- if has $feature $named -}}
+{{- $optional = append $optional $feature -}}
+{{- end -}}
+{{- end -}}
+{{- toJson $optional -}}
+{{- end }}
+
+{{/*
+The optional features of the organisation wallet (installation.optional_features
+of each file of the wallet): the optional features of the installation that
+are a part of the wallet, protocol1. dataVerifierApp is only for the
+dashboard (the page of the data verifier users): the api and the gateway
+give it to the dashboard, and the wallet does not know it. Output: JSON list.
+*/}}
+{{- define "ow.installation.walletOptionalFeatures" -}}
+{{- $optional := list -}}
+{{- range $feature := include "ow.installation.optionalFeatures" . | fromJsonArray -}}
+{{- if has $feature (list "protocol1") -}}
 {{- $optional = append $optional $feature -}}
 {{- end -}}
 {{- end -}}
