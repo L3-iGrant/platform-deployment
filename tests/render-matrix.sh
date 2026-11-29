@@ -1095,9 +1095,12 @@ installation() {
 installation "the default values"
 installation "network policies" -f "$profiles/network-policies.yaml"
 installation "external database" -f "$profiles/database-external.yaml"
-# The optional features (installation.optionalFeatures): the same list in the
-# api, webhook, gateway and wallet files.
+# The optional features (installation.optionalFeatures): the list in the
+# api, webhook and gateway files, and its part of the wallet in the wallet files.
 optional=protocol1 installation "protocol1" --set 'installation.optionalFeatures={protocol1}'
+# dataVerifierApp: in the api, webhook and gateway files only (the wallet does not know it).
+optional=dataVerifierApp installation "dataVerifierApp" --set 'installation.optionalFeatures={dataVerifierApp}'
+optional="protocol1 dataVerifierApp" installation "protocol1 and dataVerifierApp" --set 'installation.optionalFeatures={dataVerifierApp,protocol1}'
 guard "organisationWallet.advanced.extraConfig.installation" "organisationWallet.advanced.extraConfig.installation: set installation.optionalFeatures instead" --set-json 'organisationWallet.advanced.extraConfig.installation={"optional_features":["protocol1"]}'
 # api.advanced.extraConfig and gateway.advanced.extraConfig cannot set a different list: the
 # same services are accepted, and the files keep the chart's form.

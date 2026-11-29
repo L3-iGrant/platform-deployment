@@ -61,11 +61,13 @@ exposure:
 # The installation.
 installation:
   # -- The optional features of the installation. An optional feature is off
-  # when it is not in the list. The only optional feature is protocol1: the
-  # old protocol of the individual wallet provider (GET /nonce), for the wallet
-  # apps that do not sign their requests (protocol 2 signs them). A new
-  # installation does not need it. The api, the gateway and the wallet get the
-  # same list (docs/components.md, "Optional features").
+  # when it is not in the list. protocol1: the old protocol of the individual
+  # wallet provider (GET /nonce), for the wallet apps that do not sign their
+  # requests (protocol 2 signs them); a new installation does not need it.
+  # dataVerifierApp: the dashboard shows the page of the data verifier users
+  # (the users of the Data Verifier app); the settings of the app
+  # (api.verifierApp) do not change. The api and the gateway get the list, and
+  # the wallet gets protocol1 (docs/components.md, "Optional features").
   optionalFeatures: []
   # -- The limits of the installation.
   limits:
