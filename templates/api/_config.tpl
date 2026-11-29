@@ -122,8 +122,8 @@ in progress. The operator Jobs do not read this section. */ -}}
 {{- /* The installation limits (installation.limits). The gateway file
 never has them, because the gateway refuses the section. */ -}}
 {{- $_ := set $config "Limits" (dict "maxOrganisations" ($v.installation.limits.maxOrganisations | int)) -}}
-{{- if $api.verifierApp.androidPackageName -}}
-{{- $_ := set $config "VerifierApp" $api.verifierApp -}}
+{{- if or $api.verifierApp.enabled $api.verifierApp.androidPackageName -}}
+{{- $_ := set $config "VerifierApp" (include "ow.verifierApp.config" $root | fromJson) -}}
 {{- end -}}
 {{- /* api.advanced.extraConfig cannot set Installation: ow.installation.config
 fails the render when it names other services, and the chart writes its
@@ -140,6 +140,65 @@ guard is off; the api default is on. */ -}}
 stdout. */ -}}
 {{- include "ow.noLogFile" (list "api.advanced.extraConfig" "Log.file.path" (((get $config "Log") | default dict).file | default dict).path) -}}
 {{- $config | toYaml -}}
+{{- end }}
+
+{{/*
+VerifierApp of the api files (api.verifierApp, docs/exposure.md, "The Data
+Verifier app"): the identity of the app for the app link files
+(/.well-known/assetlinks.json, /.well-known/apple-app-site-association),
+and linkBaseUrl, the base URL of the login links and the host of the app
+("env" of its API key). The section has no key "enabled": the api stops at
+an unknown key.
+- Not enabled, with androidPackageName: the identity of the values, as
+  before the option, and linkBaseUrl
+  only when it has a value (the api then uses ApiBaseUrl).
+- enabled: each empty identity value is the value of the iGrant.io Data
+  Verifier app (ow.verifierApp.identity), and an empty linkBaseUrl is the
+  wallet host URL. Guard: the wallet host sends the paths of the app to the
+  gateway, and the gateway reads the client address with
+  api.exposure.clientAddress. So the proxy of the wallet host must set the
+  same header, and replace a value that the client sends: else a client on
+  the internet chooses the address of the IP allow-lists of the API keys
+  and of the rate limits.
+Call with the root context. Output: JSON of the section.
+*/}}
+{{- define "ow.verifierApp.config" -}}
+{{- $app := .Values.api.verifierApp -}}
+{{- $section := dict
+  "androidPackageName" $app.androidPackageName
+  "androidSha256CertFingerprints" $app.androidSha256CertFingerprints
+  "appleAppIds" $app.appleAppIds -}}
+{{- if $app.enabled -}}
+{{- $apiHeader := (include "ow.clientAddress" (list . "api") | fromJson).header | default "" -}}
+{{- $walletHeader := (include "ow.clientAddress" (list . "organisationWallet") | fromJson).header | default "" -}}
+{{- if and $apiHeader (ne $apiHeader $walletHeader) -}}
+{{- fail (printf "api.verifierApp.enabled sends paths of the wallet host to the gateway, which reads the client address with api.exposure.clientAddress.header %q: set organisationWallet.exposure.clientAddress.header to %q (the proxy of the wallet host must set this header and replace a value that the client sends), or set no header on the api host (docs/exposure.md, \"The Data Verifier app\")" $apiHeader $apiHeader) -}}
+{{- end -}}
+{{- $identity := include "ow.verifierApp.identity" . | fromJson -}}
+{{- range $key, $value := $identity -}}
+{{- if not (get $section $key) -}}
+{{- $_ := set $section $key $value -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $section "linkBaseUrl" ($app.linkBaseUrl | default (include "ow.publicUrlOf" (list . "organisationWallet"))) -}}
+{{- else if $app.linkBaseUrl -}}
+{{- $_ := set $section "linkBaseUrl" $app.linkBaseUrl -}}
+{{- end -}}
+{{- toJson $section -}}
+{{- end }}
+
+{{/*
+The identity of the iGrant.io Data Verifier app: the value of each empty
+identity value of api.verifierApp when api.verifierApp.enabled is true.
+Output: JSON.
+*/}}
+{{- define "ow.verifierApp.identity" -}}
+{{- toJson (dict
+  "androidPackageName" "io.igrant.verifier"
+  "androidSha256CertFingerprints" (list
+    "EC:38:6A:78:CC:55:16:18:EF:CD:9D:47:26:58:73:54:5C:B4:F2:8C:5A:96:F2:D2:88:F4:07:62:4F:FE:0E:9E"
+    "94:79:08:1B:20:4F:A9:79:29:00:C4:F5:D8:05:D8:29:5C:BD:27:35:95:2C:E8:FD:D6:66:90:49:76:B7:DA:E9")
+  "appleAppIds" (list "Y9726WB7V8.io.igrant.verifier")) -}}
 {{- end }}
 
 {{/*

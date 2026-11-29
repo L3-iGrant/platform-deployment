@@ -192,10 +192,14 @@ Ingress, "gatewayAPI" a gateway.networking.k8s.io/v1 HTTPRoute to the
 admin's Gateway, and "none" renders nothing (only the Service). The chart
 never renders controller-specific settings: annotations are free form. Call
 with (dict "root" $ "key" "<values key>" "component" "<name suffix>"
-"service" "<Service name>" "port" <Service port>).
+"service" "<Service name>" "port" <Service port>), and optional
+"extraRoutes" (dict "service" "<Service name>" "port" <Service port>
+"gatewayAPI" <rules> "ingress" <paths>): more rules of the same host to
+another Service, after the rule of the component (ow.verifierApp.routes).
 */}}
 {{- define "ow.exposure" -}}
 {{- $root := .root -}}
+{{- $extra := .extraRoutes | default dict -}}
 {{- $global := $root.Values.exposure -}}
 {{- $values := index $root.Values .key -}}
 {{- $exposure := $values.exposure | default dict -}}
@@ -244,6 +248,15 @@ spec:
                 name: {{ .service }}
                 port:
                   number: {{ .port }}
+          {{- range ($extra.ingress | default list) }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: {{ $extra.service }}
+                port:
+                  number: {{ $extra.port }}
+          {{- end }}
 {{- else if eq $type "gatewayAPI" }}
 {{- $annotations := merge (dict) ($exposure.annotations | default dict) ($global.gatewayAPI.annotations | default dict) }}
 {{- $parentRefs := $exposure.parentRefs | default $global.gatewayAPI.parentRefs }}
@@ -279,7 +292,69 @@ spec:
       timeouts:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+    {{- range ($extra.gatewayAPI | default list) }}
+    - matches:
+        - method: {{ .method }}
+          path:
+            type: {{ .type }}
+            value: {{ .value | quote }}
+      backendRefs:
+        - name: {{ $extra.service }}
+          port: {{ $extra.port }}
+      {{- with $timeouts }}
+      timeouts:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- end }}
 {{- end }}
+{{- end }}
+
+{{/*
+The paths of the Data Verifier app on the wallet host (api.verifierApp.enabled,
+docs/exposure.md, "The Data Verifier app"): the matches that go to the
+gateway Service. Every other path of the wallet host stays on the wallet
+service. Call with the exposure type: "gatewayAPI" or "ingress". Output:
+JSON list.
+- gatewayAPI: the nine rules {method, type, value}: a method match and a
+  whole-path match, Exact for a fixed path, RegularExpression of one path
+  segment for a path with an id. They win over the PathPrefix "/" of the
+  wallet service: the Gateway API puts Exact first, and Envoy Gateway puts
+  RegularExpression before PathPrefix (internal/gatewayapi/sort.go: Exact >
+  RegularExpression > PathPrefix). Envoy matches a regular expression with
+  the whole path, without the query string.
+- ingress: {path, pathType}. The Ingress API has no method match and no
+  match of one path segment, so a path with an id is a Prefix (path
+  elements). ingress-nginx writes an Exact path as "location =" and a
+  Prefix /a as "location /a/" and "location = /a": an exact location and a
+  longer prefix win over "/" in nginx.
+*/}}
+{{- define "ow.verifierApp.routes" -}}
+{{- $login := "/v4/onboard/platform/verifier-app/login" -}}
+{{- $verifications := "/v4/config/ows/verifier/verifications" -}}
+{{- if eq . "gatewayAPI" -}}
+{{- $segment := "^%s/[^/]+$" -}}
+{{- toJson (list
+  (dict "method" "GET" "type" "Exact" "value" "/.well-known/assetlinks.json")
+  (dict "method" "GET" "type" "Exact" "value" "/.well-known/apple-app-site-association")
+  (dict "method" "GET" "type" "RegularExpression" "value" (printf $segment $login))
+  (dict "method" "POST" "type" "RegularExpression" "value" (printf $segment $login))
+  (dict "method" "DELETE" "type" "Exact" "value" "/v4/onboard/platform/verifier-app/session")
+  (dict "method" "GET" "type" "Exact" "value" "/v4/service/platform/organisation")
+  (dict "method" "GET" "type" "Exact" "value" "/v4/config/ows/verifier/presentation-definitions")
+  (dict "method" "POST" "type" "Exact" "value" $verifications)
+  (dict "method" "GET" "type" "RegularExpression" "value" (printf $segment $verifications))) -}}
+{{- else if eq . "ingress" -}}
+{{- toJson (list
+  (dict "path" "/.well-known/assetlinks.json" "pathType" "Exact")
+  (dict "path" "/.well-known/apple-app-site-association" "pathType" "Exact")
+  (dict "path" $login "pathType" "Prefix")
+  (dict "path" "/v4/onboard/platform/verifier-app/session" "pathType" "Exact")
+  (dict "path" "/v4/service/platform/organisation" "pathType" "Exact")
+  (dict "path" "/v4/config/ows/verifier/presentation-definitions" "pathType" "Exact")
+  (dict "path" $verifications "pathType" "Prefix")) -}}
+{{- else -}}
+{{- fail (printf "ow.verifierApp.routes: the exposure type %q has no routes" .) -}}
+{{- end -}}
 {{- end }}
 
 {{/*

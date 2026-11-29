@@ -1,0 +1,12 @@
+# The identity of the Data Verifier app without the option:
+# the three identity values and no api.verifierApp.enabled (cases
+# "identity" of tests/check_verifier_app.py). The api serves the app link
+# files with these values, and the wallet host gets no rule of the app.
+api:
+  verifierApp:
+    androidPackageName: io.igrant.verifier
+    androidSha256CertFingerprints:
+      - "EC:38:6A:78:CC:55:16:18:EF:CD:9D:47:26:58:73:54:5C:B4:F2:8C:5A:96:F2:D2:88:F4:07:62:4F:FE:0E:9E"
+      - "94:79:08:1B:20:4F:A9:79:29:00:C4:F5:D8:05:D8:29:5C:BD:27:35:95:2C:E8:FD:D6:66:90:49:76:B7:DA:E9"
+    appleAppIds:
+      - Y9726WB7V8.io.igrant.verifier

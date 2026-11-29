@@ -42,7 +42,8 @@
 # 4. Render guards: wrong values stop the render with a clear message
 #    (values.schema.json and the template guards).
 # 5. Rendered settings, also the services of the installation
-#    (tests/check_installation.py); the user and
+#    (tests/check_installation.py), the Data Verifier app on the wallet host
+#    (tests/check_verifier_app.py); the user and
 #    group of the NATS JetStream store; global.podSecurityContext and
 #    global.containerSecurityContext below the component values.
 # 6. Install and upgrade: tests/check_hook_order.py replays the Helm steps on
@@ -604,6 +605,16 @@ guard "host" "api.host" --set api.host=
 guard "image tag" "global.imageTag is required: the release tag of your version" --set global.imageTag=
 guard "client address of the api host" "api.exposure.clientAddress.trustedProxies and api.exposure.clientAddress.trustedProxyHeader go together" --set 'api.exposure.clientAddress.trustedProxies={192.0.2.0/24}'
 guard "client address of the wallet host" "organisationWallet.exposure.clientAddress.trustedProxyHeader and organisationWallet.exposure.clientAddress.trustedProxies go together" --set organisationWallet.exposure.clientAddress.trustedProxyHeader=CF-Connecting-IP
+# The Data Verifier app (api.verifierApp): the link on https://<host> with
+# no path, the fingerprints, and the client address header of the wallet
+# host: the gateway reads the requests of the app on the wallet host with
+# the rule of the api host.
+guard "Data Verifier app without the client address header on the wallet host" 'set organisationWallet.exposure.clientAddress.header to "X-Real-IP"' \
+  -f "$profiles/exposure-envoy-gateway.yaml" --set api.verifierApp.enabled=true --set organisationWallet.exposure.clientAddress.header=
+guard "Data Verifier app link not https" "api.verifierApp.linkBaseUrl" --set api.verifierApp.linkBaseUrl=http://wallet.example.org
+guard "Data Verifier app link with a path" "api.verifierApp.linkBaseUrl" --set api.verifierApp.linkBaseUrl=https://wallet.example.org/v4
+guard "Data Verifier app fingerprint" "api.verifierApp.androidSha256CertFingerprints" --set 'api.verifierApp.androidSha256CertFingerprints={ab:cd}'
+guard "Data Verifier app option not a boolean" "api.verifierApp.enabled" --set-string api.verifierApp.enabled=on
 guard "unknown value" "Additional property" --set postgres.enabled=true
 guard "sslMode verify-full without CA" "needs the CA of the server" -f "$profiles/database-external.yaml" --set database.external.ca.existingSecret= --set database.tls.sslMode=verify-full
 guard "OpenBao update strategy" "openbao.updateStrategy" --set openbao.updateStrategy=Sometimes
@@ -775,6 +786,58 @@ else
   bad "client address: $(head -c 300 "$out/client-address.err") $(printf '%s' "${problems:-}" | tr '\n' ';' | head -c 400)"
 fi
 lacks "client address: no rule of the wallet host by default" "client_address" --show-only templates/wallet/configmap.yaml
+# The Data Verifier app (api.verifierApp, docs/exposure.md, "The Data
+# Verifier app", tests/check_verifier_app.py). Off (the default): the wallet
+# host has only its rule to the wallet service, and no api file has
+# VerifierApp. On: the nine rules of the app to the gateway on the wallet
+# host with the Gateway API (Envoy Gateway), the seven paths of the app with
+# an Ingress (the public controller of exposure-on-premise.yaml), nothing
+# with exposure none, and VerifierApp with the wallet host as linkBaseUrl.
+# The check sends requests through a model of Envoy Gateway and of
+# ingress-nginx: the paths of the app win over the "/" of the wallet service,
+# and with the Gateway API the paths that the app does not use stay on the
+# wallet service. With network policies, the controllers reach the gateway.
+# The identity of the values without the option (tests/values/verifier-app-identity.yaml): the VerifierApp section
+# of the chart before the option, and no rule of the app on the wallet host.
+# The option with one identity value: the chart identity for the others.
+verifier_app() {
+  local name="$1" case="$2"; shift 2
+  local file="$out/verifier-app-$name.yaml" result
+  if ! result="$(helm template t "$chart" --namespace ow -f "$keys" "${site[@]}" "$@" 2>&1 > "$file")"; then
+    bad "Data Verifier app $name: $(printf '%s' "$result" | head -c 300)"
+  elif [ -n "$kubeconform_bin" ] && ! "$kubeconform_bin" -strict -summary -kubernetes-version 1.30.0 -cache "$kubeconform_cache" \
+      -schema-location default \
+      -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+      "$file" > "$file.kubeconform" 2>&1; then
+    bad "Data Verifier app $name: kubeconform"
+    grep -v '^Summary' "$file.kubeconform" | sed 's/^/  /' | head -10
+  elif result="$(python3 "$here/check_verifier_app.py" "$file" "$case" 2>&1)"; then
+    ok "Data Verifier app $name"
+  else
+    bad "Data Verifier app $name"
+    printf '%s\n' "$result" | sed 's/^/  /' | head -20
+  fi
+}
+verifier_app off-gateway-api off -f "$profiles/exposure-envoy-gateway.yaml"
+verifier_app off-ingress off -f "$profiles/exposure-on-premise.yaml"
+verifier_app gateway-api gatewayAPI -f "$profiles/exposure-envoy-gateway.yaml" --set api.verifierApp.enabled=true
+verifier_app ingress ingress -f "$profiles/exposure-on-premise.yaml" --set api.verifierApp.enabled=true
+verifier_app none none -f "$profiles/exposure-none.yaml" --set api.verifierApp.enabled=true
+verifier_app identity-gateway-api identity -f "$profiles/exposure-envoy-gateway.yaml" -f "$here/values/verifier-app-identity.yaml"
+verifier_app identity-ingress identity -f "$profiles/exposure-on-premise.yaml" -f "$here/values/verifier-app-identity.yaml"
+verifier_app partial partial -f "$profiles/exposure-envoy-gateway.yaml" --set api.verifierApp.enabled=true --set api.verifierApp.androidPackageName=com.example.verifier
+for exposure in exposure-envoy-gateway exposure-on-premise; do
+  file="$out/verifier-app-$exposure-network-policies.yaml"
+  if helm template t "$chart" --namespace ow -f "$keys" "${site[@]}" -f "$profiles/$exposure.yaml" -f "$profiles/network-policies.yaml" \
+      --set api.verifierApp.enabled=true > "$file" 2> "$file.err" && network_matrix "$file" "$exposure" > "$file.matrix" 2>&1; then
+    ok "Data Verifier app $exposure with network policies: the network matrix"
+  else
+    bad "Data Verifier app $exposure with network policies: the network matrix"
+    cat "$file.err" "$file.matrix" 2> /dev/null | sed 's/^/  /' | head -10
+  fi
+done
+renders "Data Verifier app link on another host" "linkBaseUrl: https://verifier.example.org" \
+  --set api.verifierApp.enabled=true --set api.verifierApp.linkBaseUrl=https://verifier.example.org --show-only templates/api/configmap.yaml
 # The api files: the SMTP password from its Secret, and the sender address.
 renders "SMTP password from its Secret" "passwordFile: /run/secrets/igrant-api/smtp-password" \
   --set api.smtp.host=smtp.example.org --set api.smtp.password.existingSecret=mail --set api.smtp.from=noreply@example.org --show-only templates/api/configmap.yaml

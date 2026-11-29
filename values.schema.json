@@ -2252,14 +2252,30 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "linkBaseUrl": {
+              "type": "string",
+              "pattern": "^(https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?)?$"
+            },
             "androidPackageName": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^([a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+)?$"
             },
             "androidSha256CertFingerprints": {
-              "type": "array"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^([0-9A-F]{2}:){31}[0-9A-F]{2}$"
+              }
             },
             "appleAppIds": {
-              "type": "array"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{10}\\.[A-Za-z0-9.-]+$"
+              }
             }
           }
         },
