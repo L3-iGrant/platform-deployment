@@ -305,3 +305,15 @@
 - {old: clientAddress.trustedProxies, after: 2026.11.7, new: api.exposure.clientAddress.trustedProxies, note: "also organisationWallet.exposure.clientAddress.trustedProxies only when the same proxies are in front of the wallet host"}
 - {old: clientAddress.trustedProxyHeader, after: 2026.11.7, new: api.exposure.clientAddress.trustedProxyHeader, note: "also organisationWallet.exposure.clientAddress.trustedProxyHeader only when the same proxies are in front of the wallet host"}
 - {old: organisationWallet.forwardedAllowIps, after: 2026.11.7, removed: "the wallet reads the client address with the rules of the gateway now: set organisationWallet.exposure.clientAddress, for example header X-Real-IP behind ingress-nginx or the Envoy Gateway policy of the chart"}
+
+# --- Wallet apps
+# The chart has no values for the wallet apps. The wallet app records of
+# the wallet provider give the app identity and the device checks of each
+# wallet app: a platform admin adds each app in the dashboard (Wallet
+# Provider (Individuals), Wallet Apps) or with the API (see [After the
+# installation: the wallet apps](install.md#after-the-installation-the-wallet-apps)).
+- {old: organisationWallet.walletUnit.productionChecksEnabled, after: 2026.11.18, removed: "the Build of each wallet app record (Release or Development) decides the device checks"}
+- {old: organisationWallet.walletUnit.developmentAppsAllowed, after: 2026.11.18, removed: "the Build of each wallet app record (Release or Development) decides the device checks"}
+- {old: organisationWallet.walletUnit.androidSigningCertificateDigests, after: 2026.11.18, removed: "set the SHA-256 digests of the app signing certificates in the wallet app record of the Android app"}
+- {old: organisationWallet.walletUnit.playIntegrity, after: 2026.11.18, removed: "set the package name, the Play Integrity keys and the minimum version code in the wallet app record of the Android app"}
+- {old: organisationWallet.walletUnit.appAttest, after: 2026.11.18, removed: "set the Team ID and the Bundle ID in the wallet app record of each iOS app"}
