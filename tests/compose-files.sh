@@ -20,7 +20,7 @@
 #   - the worker and the clock: their commands, the health port of each
 #     healthcheck, the worker state folder, and the clock's files (no NATS
 #     seed, no OpenBao password);
-#   - the installation limits (MAX_ORGANISATIONS,
+#   - the installation settings (MAX_ORGANISATIONS,
 #     MAX_ORGANISATION_WALLET_UNITS): the keys appear only with a value,
 #     and wallet_unit has no other key;
 #   - the webhooks in the api files (no Webhooks.events), and the services
@@ -459,7 +459,7 @@ PY
     done
   fi
 
-  # Installation limits (MAX_ORGANISATIONS, MAX_ORGANISATION_WALLET_UNITS):
+  # Installation settings (MAX_ORGANISATIONS, MAX_ORGANISATION_WALLET_UNITS):
   # Limits.maxOrganisations in the api and webhook files and
   # wallet_unit.organisation_wallet_units_max in the config, service and
   # worker files, as integers, only when the setting has a value. No other
@@ -475,7 +475,7 @@ PY
         set) organisations=250 units=300 ;;
       esac
       if ! json="$(MAX_ORGANISATIONS="$organisations" MAX_ORGANISATION_WALLET_UNITS="$units" project_json 2>&1)"; then
-        bad "installation limits $case_name: docker compose config: $json"
+        bad "installation settings $case_name: docker compose config: $json"
         continue
       fi
       project_file="$(mktemp)"
@@ -511,9 +511,9 @@ for name, config in project["configs"].items():
 print(f"Limits.maxOrganisations {organisations}, wallet_unit.organisation_wallet_units_max {units}")
 PY
 )"; then
-        ok "installation limits $case_name: $output"
+        ok "installation settings $case_name: $output"
       else
-        bad "installation limits $case_name: $output"
+        bad "installation settings $case_name: $output"
       fi
       rm -f "$project_file"
     done

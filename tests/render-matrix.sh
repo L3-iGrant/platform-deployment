@@ -1002,18 +1002,18 @@ PY
 trust_anchors "image roots by default" '{"configmap": null}'
 trust_anchors "roots from a ConfigMap" '{"configmap": "test-roots"}' \
   --set organisationWallet.walletUnit.trustAnchors.existingConfigMap=test-roots
-# Installation limits (installation.limits): Limits.maxOrganisations in the
+# Installation settings (installation.limits): Limits.maxOrganisations in the
 # api and webhook files and wallet_unit.organisation_wallet_units_max in the
 # service, config and worker files, as integers. No
 # other object has them: not the gateway file (the gateway refuses the
 # section), the clock, the hooks or the Jobs.
-installation_limits() {
+installation_settings() {
   local name="$1" expect="$2"; shift 2
   local problems
   # Only stdout is YAML (helm writes its warnings to stderr).
-  if ! helm template t "$chart" --namespace ow -f "$keys" "${site[@]}" "$@" > "$out/limits.yaml" 2> "$out/limits.err"; then
-    bad "installation limits $name: $(head -c 200 "$out/limits.err")"
-  elif problems="$(python3 - "$out/limits.yaml" "$expect" <<'PY' 2>&1
+  if ! helm template t "$chart" --namespace ow -f "$keys" "${site[@]}" "$@" > "$out/installation.yaml" 2> "$out/installation.err"; then
+    bad "installation settings $name: $(head -c 200 "$out/installation.err")"
+  elif problems="$(python3 - "$out/installation.yaml" "$expect" <<'PY' 2>&1
 import json, sys, yaml
 docs = [d for d in yaml.safe_load_all(open(sys.argv[1])) if d]
 expected = json.loads(sys.argv[2])
@@ -1044,30 +1044,30 @@ for doc in docs:
                 print(f"{doc['kind']} {name} {key} has {word}")
 PY
 )" && [ -z "$problems" ]; then
-    ok "installation limits $name"
+    ok "installation settings $name"
   else
-    bad "installation limits $name: $(printf '%s' "$problems" | tr '\n' ';' | head -c 300)"
+    bad "installation settings $name: $(printf '%s' "$problems" | tr '\n' ';' | head -c 300)"
   fi
 }
-installation_limits "the defaults" '{"organisations": null, "units": null}'
-installation_limits "the two limits" '{"organisations": 50, "units": 60}' \
+installation_settings "the defaults" '{"organisations": null, "units": null}'
+installation_settings "both settings" '{"organisations": 50, "units": 60}' \
   --set installation.limits.maxOrganisations=50 --set installation.limits.maxOrganisationWalletUnits=60
-installation_limits "only the organisation limit" '{"organisations": 40, "units": null}' --set installation.limits.maxOrganisations=40
-installation_limits "only the organisation wallet unit limit" '{"organisations": null, "units": 40}' \
+installation_settings "only the api setting" '{"organisations": 40, "units": null}' --set installation.limits.maxOrganisations=40
+installation_settings "only the wallet setting" '{"organisations": null, "units": 40}' \
   --set installation.limits.maxOrganisationWalletUnits=40
 # A values file gives numbers as floats: the files must have the integer,
 # not 1e+06.
-installation_limits "the smallest limits as JSON numbers" '{"organisations": 1, "units": 1}' \
+installation_settings "the smallest values as JSON numbers" '{"organisations": 1, "units": 1}' \
   --set-json 'installation.limits={"maxOrganisations": 1, "maxOrganisationWalletUnits": 1}'
-guard "organisation limit 0" "installation.limits.maxOrganisations" --set installation.limits.maxOrganisations=0
-guard "organisation limit over 100" "installation.limits.maxOrganisations" --set installation.limits.maxOrganisations=101
-guard "organisation limit as a string" "installation.limits.maxOrganisations" --set-string installation.limits.maxOrganisations=50
-guard "organisation limit empty" "installation.limits.maxOrganisations" --set installation.limits.maxOrganisations=
-guard "organisation wallet unit limit 0" "installation.limits.maxOrganisationWalletUnits" \
+guard "api installation setting 0" "installation.limits.maxOrganisations" --set installation.limits.maxOrganisations=0
+guard "api installation setting over 100" "installation.limits.maxOrganisations" --set installation.limits.maxOrganisations=101
+guard "api installation setting as a string" "installation.limits.maxOrganisations" --set-string installation.limits.maxOrganisations=50
+guard "api installation setting empty" "installation.limits.maxOrganisations" --set installation.limits.maxOrganisations=
+guard "wallet installation setting 0" "installation.limits.maxOrganisationWalletUnits" \
   --set installation.limits.maxOrganisationWalletUnits=0
-guard "organisation wallet unit limit over 100" "installation.limits.maxOrganisationWalletUnits" \
+guard "wallet installation setting over 100" "installation.limits.maxOrganisationWalletUnits" \
   --set installation.limits.maxOrganisationWalletUnits=101
-guard "organisation wallet unit limit as a string" "installation.limits.maxOrganisationWalletUnits" \
+guard "wallet installation setting as a string" "installation.limits.maxOrganisationWalletUnits" \
   --set-string installation.limits.maxOrganisationWalletUnits=50
 # The services of the installation (docs/components.md): Installation in the
 # api, webhook and gateway files (and in no other object) has the services

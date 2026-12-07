@@ -117,12 +117,12 @@ check_installation() {
   if [ -n "$max_organisations" ] && { [[ ! $max_organisations =~ ^[1-9][0-9]{0,2}$ ]] || [ "$max_organisations" -gt 100 ]; }; then
     bad "MAX_ORGANISATIONS ($max_organisations) must be empty or a number, 1 to 100"
   elif [ -n "$max_organisations" ]; then
-    ok "organisation limit ($max_organisations)"
+    ok "MAX_ORGANISATIONS ($max_organisations)"
   fi
   if [ -n "$max_units" ] && { [[ ! $max_units =~ ^[1-9][0-9]{0,2}$ ]] || [ "$max_units" -gt 100 ]; }; then
     bad "MAX_ORGANISATION_WALLET_UNITS ($max_units) must be empty or a number, 1 to 100"
   elif [ -n "$max_units" ]; then
-    ok "organisation wallet unit limit ($max_units)"
+    ok "MAX_ORGANISATION_WALLET_UNITS ($max_units)"
   fi
 
   local smtp_host smtp_user
