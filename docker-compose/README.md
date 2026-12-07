@@ -634,6 +634,19 @@ rate limits itself.
 | Wallet (`WALLET_PUBLIC_URL`) | `127.0.0.1:WALLET_PORT` or `<address of the Docker host>:WALLET_PORT` |
 | Dashboard (`DASHBOARD_PUBLIC_URL`) | `127.0.0.1:DASHBOARD_PORT` or `<address of the Docker host>:DASHBOARD_PORT` |
 
+The Data Verifier app (the phone app of the data verifier users of an
+organisation, dashboard: **Account**, **Data Verifier Users**) connects to
+the API host. The login links of the users are on `API_PUBLIC_URL`, and the
+app sends all its calls to the host of the link, so the phones must reach
+the API host. The configuration files have no list of optional features,
+so the dashboard shows the page **Data Verifier Users**. The wallet host
+gets no route of the app: the Helm chart option that sends the routes of
+the app through the wallet host (see
+[The Data Verifier app](../docs/exposure.md#the-data-verifier-app)) has no
+setting in `.env`. The API host serves no app link files, so a login link
+opens in the browser of the phone, not in the app. The users scan the QR
+code of the dashboard (row menu **Login QR Code**) with the app.
+
 The API host and the wallet host need these proxy settings:
 
 - Request body size: at least 16 MB (the largest request of the API and of
