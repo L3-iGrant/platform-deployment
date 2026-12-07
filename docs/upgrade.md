@@ -57,6 +57,42 @@ The chart has no values for the wallet apps. The wallet app records of the walle
 | `organisationWallet.walletUnit.playIntegrity` | Remove it: set the package name, the Play Integrity keys and the minimum version code in the wallet app record of the Android app |
 | `organisationWallet.walletUnit.appAttest` | Remove it: set the Team ID and the Bundle ID in the wallet app record of each iOS app |
 
+<!-- Release 2026.11.18: the text below is written by hand. tests/upgrade_page.py keeps it. -->
+### Values
+
+Set `global.imageTag` to `2026.12.1`. Except for the changes of the table above, the render needs no change of your values files. Read the change of the page **Data Verifier Users** below.
+
+### The database migrations
+
+`helm upgrade` runs the migrations of the api database and of the organisation wallet database in the hooks of the chart, before any pod changes (Helm `pre-upgrade`). You do not run the migrations yourself. If a hook fails, the `helm upgrade` stops and the pods of release 2026.11.18 keep running. Read the log of its Job, fix the cause, then run the same `helm upgrade` again. See [Hooks of the databases](database.md#hooks-of-the-databases).
+
+### The Data Verifier app
+
+Release 2026.11.18 shows the page **Data Verifier Users** (dashboard: **Account**) in each installation with the wallet service. Release 2026.12.1 shows the page only when `installation.optionalFeatures` has `dataVerifierApp`. The optional feature changes only the dashboard: without it, the data verifier users and the routes of the app stay. To keep the page, add `dataVerifierApp` to the list. Keep `protocol1` in the list when your installation uses it:
+
+```yaml
+installation:
+  optionalFeatures: [protocol1, dataVerifierApp]
+```
+
+At the upgrade, the API key of each data verifier user keeps only the three scopes of the app: `presentation-definitions:read`, `verifications:request` and `verifications:read`. The key values do not change.
+
+Two new optional values connect the app through the public wallet host:
+
+| Value | Default | What it does |
+| --- | --- | --- |
+| `api.verifierApp.enabled` | `false` | `true`: the wallet host sends the nine paths of the app to the gateway, and each other path stays on the wallet service. The api serves the two app link files (`/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`) on the wallet host. For each identity value of `api.verifierApp` that you leave empty, the chart uses the value of the iGrant.io Data Verifier app. |
+| `api.verifierApp.linkBaseUrl` | empty | The base URL of the login links (`https://<host>`, no path). Empty: the wallet host URL with `enabled`, else the API host URL. |
+
+With `enabled`, the proxy of the wallet host must set the client address header of the API host: when `api.exposure.clientAddress.header` has a value, the render stops if `organisationWallet.exposure.clientAddress.header` does not have the same value. Without `enabled`, the wallet host gets no rule of the app, and the identity values (`androidPackageName`, `androidSha256CertFingerprints` and `appleAppIds`) work as in release 2026.11.18.
+
+Before you set `enabled`, read [The Data Verifier app](exposure.md#the-data-verifier-app): the review with your security team, the wallet hosts that iGrant.io adds to the app, and the app link files that the internet must read.
+
+### Going back
+
+This guide has no procedure to go back to release 2026.11.18. Before the upgrade, back up the databases and the OpenBao volumes (see [Estimated cluster requirements](prerequisites.md#estimated-cluster-requirements)).
+<!-- Release 2026.11.18: end of the text written by hand. -->
+
 ## From 2026.11.7
 
 The values that changed after release 2026.11.7. `scripts/upgrade-values.py` does each change of these tables, except the actions in the report.
