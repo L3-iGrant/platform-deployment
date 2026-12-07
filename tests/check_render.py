@@ -184,8 +184,8 @@ def main() -> int:
         check(gateway.get("Features") == {"enforce": True}, f"the gateway Features section is {gateway.get('Features')}")
         for file in ("api.yaml", "webhook.yaml"):
             check("Features" not in (config_map_file(f"{RELEASE}-api", file) or {}), f"{file} has a Features section (only the gateway file has it)")
-        # The installation limits: never in the gateway file (the gateway
-        # refuses it).
+        # The installation settings (Limits): never in the gateway file (the
+        # gateway refuses it).
         check("Limits" not in gateway, "the gateway file has a Limits section (the gateway refuses it)")
         for file in ("api.yaml", "webhook.yaml"):
             limits = (config_map_file(f"{RELEASE}-api", file) or {}).get("Limits")
@@ -233,8 +233,8 @@ def main() -> int:
         check(wallet.get("retention") == RETENTION, f"wallet {role}.yaml retention is {wallet.get('retention')!r}, not {RETENTION}")
         units = (wallet.get("wallet_unit") or {}).get("organisation_wallet_units_max")
         check(units is None, f"wallet {role}.yaml has wallet_unit.organisation_wallet_units_max {units!r}")
-        # wallet_unit has only the unit limit and the folder of the device
-        # roots: the wallet refuses an unknown key.
+        # wallet_unit has only organisation_wallet_units_max and the folder of
+        # the device roots: the wallet refuses an unknown key.
         unit_keys = sorted(wallet.get("wallet_unit") or {})
         check(set(unit_keys) <= {"organisation_wallet_units_max", "trust_anchors_dir"},
               f"wallet {role}.yaml has the wallet_unit keys {unit_keys}")
