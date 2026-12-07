@@ -15,7 +15,7 @@ The tests of the chart. They run without a cluster.
   - the kinds and weights of the database hooks (the Secrets, the init hook, the roles hook, the migration hooks and the read access hooks), and the migration of the api when its pods start;
   - the wallet's database roles: the user and Secret key of each wallet process, and no password of the database owner user in a wallet pod or Job;
   - the audit log retention and the retention purge in each wallet file and in the migration hook, and no audit bucket by default;
-  - the `wallet_unit` section of each wallet file: only the limit of the organisation wallet units and the folder of the device roots, and no wallet app value in the render (the wallet app records of the dashboard hold them);
+  - the `wallet_unit` section of each wallet file: no wallet app value in the render (the wallet app records of the dashboard hold them);
   - the bundled Valkey: its objects (none is a hook), the settings of the data servers and Sentinels, the ACL users and their rights, no password in the ConfigMap, the `redis` section and Valkey files of each wallet role, and the Valkey files of the gateway.
 
   One more render checks the bundled server with the DDL and connection logs off;

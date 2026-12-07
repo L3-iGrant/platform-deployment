@@ -110,8 +110,7 @@ check_installation() {
     *) bad "FEATURES_ENFORCE ($features_enforce) must be true or false" ;;
   esac
 
-  # Installation limits. Empty means no key, and the api and the wallet use
-  # their default.
+  # Empty means no key, and the api and the wallet use their default.
   local max_organisations max_units
   max_organisations="$(setting MAX_ORGANISATIONS)"
   max_units="$(setting MAX_ORGANISATION_WALLET_UNITS)"
