@@ -6,9 +6,6 @@ monitoring:
   serviceMonitor: {enabled: true, interval: 15s}
   prometheusRule: {enabled: true}
   labels: {release: kp}
-installation:
-  limits:
-    maxOrganisations: 20
 api:
   host: api.example.org
   exposure:
