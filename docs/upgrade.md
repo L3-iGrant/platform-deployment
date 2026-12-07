@@ -41,6 +41,22 @@ A changed default value does not stop the render: at the upgrade, your release g
 
 <!-- The sections below: tests/upgrade_page.py --write (from files/renamed-values.yaml). -->
 
+## From 2026.11.18
+
+The values that changed after release 2026.11.18. `scripts/upgrade-values.py` does each change of these tables, except the actions in the report.
+
+### Wallet apps
+
+The chart has no values for the wallet apps. The wallet app records of the wallet provider give the app identity and the device checks of each wallet app: a platform admin adds each app in the dashboard (Wallet Provider (Individuals), Wallet Apps) or with the API (see [After the installation: the wallet apps](install.md#after-the-installation-the-wallet-apps)).
+
+| Old value | New value, or what to do |
+| --- | --- |
+| `organisationWallet.walletUnit.productionChecksEnabled` | Remove it: the Build of each wallet app record (Release or Development) decides the device checks |
+| `organisationWallet.walletUnit.developmentAppsAllowed` | Remove it: the Build of each wallet app record (Release or Development) decides the device checks |
+| `organisationWallet.walletUnit.androidSigningCertificateDigests` | Remove it: set the SHA-256 digests of the app signing certificates in the wallet app record of the Android app |
+| `organisationWallet.walletUnit.playIntegrity` | Remove it: set the package name, the Play Integrity keys and the minimum version code in the wallet app record of the Android app |
+| `organisationWallet.walletUnit.appAttest` | Remove it: set the Team ID and the Bundle ID in the wallet app record of each iOS app |
+
 ## From 2026.11.7
 
 The values that changed after release 2026.11.7. `scripts/upgrade-values.py` does each change of these tables, except the actions in the report.

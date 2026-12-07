@@ -3473,6 +3473,21 @@
                   "type": "string"
                 }
               }
+            },
+            "productionChecksEnabled": {
+              "deprecated": true
+            },
+            "developmentAppsAllowed": {
+              "deprecated": true
+            },
+            "androidSigningCertificateDigests": {
+              "deprecated": true
+            },
+            "playIntegrity": {
+              "deprecated": true
+            },
+            "appAttest": {
+              "deprecated": true
             }
           }
         },

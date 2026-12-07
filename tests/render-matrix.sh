@@ -951,12 +951,14 @@ PY
   fi
 }
 # The wallet app records of the dashboard give the app identity and the
-# device checks of each wallet app; no value of the chart does. The schema
-# refuses app values in organisationWallet.walletUnit, and
-# tests/check_render.py checks that no render has them.
-guard "wallet app value productionChecksEnabled" "Additional property productionChecksEnabled" \
+# device checks of each wallet app; no value of the chart does. An app value
+# in organisationWallet.walletUnit (a value of release 2026.11.18) stops the
+# render with the upgrade message (files/renamed-values.yaml,
+# tests/check_renamed.py), and tests/check_render.py checks that no render
+# has them.
+guard "wallet app value productionChecksEnabled" "organisationWallet.walletUnit.productionChecksEnabled: remove it" \
   --set organisationWallet.walletUnit.productionChecksEnabled=true
-guard "wallet app value playIntegrity" "Additional property playIntegrity" \
+guard "wallet app value playIntegrity" "organisationWallet.walletUnit.playIntegrity: remove it" \
   --set organisationWallet.walletUnit.playIntegrity.existingSecret=play
 # Device roots of the wallet units (wallet_unit.trust_anchors_dir): with a
 # ConfigMap, the service, config and worker files name the folder and their
