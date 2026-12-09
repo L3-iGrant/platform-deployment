@@ -538,6 +538,19 @@ else
 fi
 notes "connection budget of the bundled server" "can open 183 connections to it, and the hooks 5 more (max_connections"
 notes "connection budget of an external server" "set max_connections of your server to at least 188" -f "$profiles/database-external.yaml"
+# At an upgrade (helm upgrade), the notes check OpenBao and do not ask to
+# initialise it again or to make the platform operator organisation.
+notes "upgrade" "Next steps after the upgrade (docs/upgrade.md)" --is-upgrade
+notes "upgrade: OpenBao check" "Do not initialise it again" --is-upgrade
+notes "upgrade: shamir unseal" "Unseal EACH pod that started again" --is-upgrade
+if helm template ows "$notes_chart" --namespace ows -f "$keys" "${site[@]}" --is-upgrade \
+    --show-only templates/zz-test-notes.yaml 2>&1 | grep -q -E "Initialise OpenBao|bootstrap.sh|Make the platform operator organisation"; then
+  bad "notes: an install step at an upgrade"
+else
+  ok "notes: no install step at an upgrade"
+fi
+notes "upgrade: platform operator Job on" "without platform-operator.yaml to turn the Job off" --is-upgrade \
+  -f "$here/values/operator-jobs-bootstrap.yaml"
 
 # --- 4. The render guards --------------------------------------------------------
 # Each case: values that must stop the render, and a text that the message

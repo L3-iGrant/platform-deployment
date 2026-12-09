@@ -38,11 +38,16 @@ WARNING: {{ . }}.
   To use the global value for a component, set the component's key to null (docs/security-context.md, "Change the settings").
 {{- end }}
 
+{{- if .Release.IsInstall }}
 Next steps (docs/install.md explains each step and how to check it):
+{{- else }}
+Next steps after the upgrade (docs/upgrade.md):
+{{- end }}
 {{- $step := 1 }}
 {{- if include "ow.openbao.bundled" . }}
 {{- $seal := include "ow.openbao.seal" . }}
 {{- $pod := printf "%s-0" (include "ow.openbao.name" .) }}
+{{- if .Release.IsInstall }}
 
 {{ $step }}. Initialise OpenBao (seal {{ $seal }}) ONCE, and keep the keys and the root token outside the cluster:
      kubectl -n {{ $ns }} exec -it {{ $pod }} -- bao operator init -key-shares=5 -key-threshold=3
@@ -51,20 +56,36 @@ Next steps (docs/install.md explains each step and how to check it):
    Then bootstrap the wallet KMS (the script asks for the root token):
      kubectl -n {{ $ns }} exec -it {{ $pod }} -- /openbao/scripts/bootstrap.sh
    Check: kubectl -n {{ $ns }} exec {{ $pod }} -- bao status   (expect "Initialized true" and "Sealed false")
+{{- else }}
+
+{{ $step }}. Check OpenBao (seal {{ $seal }}). Do not initialise it again: it already holds the keys of the wallet.
+     kubectl -n {{ $ns }} exec {{ $pod }} -- bao status   (expect "Initialized true" and "Sealed false")
+   Unseal EACH pod that started again (3 different unseal keys per pod):
+     kubectl -n {{ $ns }} exec -it {{ include "ow.openbao.name" . }}-<n> -- bao operator unseal
+{{- end }}
 {{- $step = add1 $step }}
 {{- end }}
 
 {{ $step }}. Wait until all pods are ready and all Jobs are complete:
      kubectl -n {{ $ns }} get pods,jobs
-{{- if (include "ow.db.admin" . | fromJson).user }}
+{{- if .Release.IsUpgrade }}
+   The upgrade hooks ran the database migrations of the release before the pods changed (docs/database.md, "Hooks of the databases").
+{{- else if (include "ow.db.admin" . | fromJson).user }}
    The init hook {{ include "ow.name" (list . "db-init") }} creates the databases and users.
 {{- end }}
 {{- if not .Values.database.readAccess.jobs.enabled }}
    database.readAccess.jobs.enabled is false: a DBA must create the read-only users (docs/read-access.md); until then, the readers are not ready.
 {{- end }}
 {{- $step = add1 $step }}
+{{- if .Release.IsInstall }}
 
 {{ $step }}. Make the platform operator organisation and its first platform admin, on the first installation only (docs/install.md, step 7):
    set api.jobs.provisionPlatformOperator, run "helm upgrade", then turn the Job off again. Then log in to the dashboard.
 {{- $step = add1 $step }}
+{{- else if .Values.api.jobs.provisionPlatformOperator.enabled }}
+
+{{ $step }}. The platform operator Job is on (api.jobs.provisionPlatformOperator.enabled). When its log has the JSON line of the organisation (docs/install.md, step 7),
+   run "helm upgrade" again without platform-operator.yaml to turn the Job off.
+{{- $step = add1 $step }}
+{{- end }}
 
